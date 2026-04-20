@@ -36,9 +36,9 @@ app.get('/list', async (req, res) => {
 // 新增用户
 app.post('/add', async (req, res) => {
     const { userName, passWord } = req.body
-    const identity = user
+    const identity = "user"
     console.log(userName, passWord)
-    await db.query('INSERT INTO user (userName, passWord, identity) VALUES (?,?)', [userName, passWord, identity])
+    await db.query('INSERT INTO user (userName, passWord, identity) VALUES (?,?,?)', [userName, passWord, identity])
     res.send({ msg: '新增成功' })
 })
 

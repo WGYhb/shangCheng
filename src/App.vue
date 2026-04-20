@@ -9,11 +9,29 @@
         <el-input placeholder="请输入商品名称搜索" style="width: 400px" clearable />
       </div>
       <div class="header-right">
-        <el-button text @click="dl">登录</el-button>
-        <el-button text @click="zc">注册</el-button>
-        <el-button text @click="ht" v-if="ht === true">后台</el-button>
-        <el-icon><ShoppingCart /></el-icon>
-        <span>购物车</span>
+        <!-- 未登录状态：显示登录/注册按钮 -->
+        <template v-if="!isLoggedIn">
+          <el-button text @click="goLogin">登录</el-button>
+          <el-button text @click="goRegister">注册</el-button>
+        </template>
+        
+        <!-- 已登录状态：显示用户名 + 购物车，管理员额外显示后台按钮 -->
+        <template v-else>
+          <span class="username">{{ userName }}</span>
+          
+          <!-- 管理员专属后台按钮 -->
+          <el-button v-if="isAdmin" text type="warning" @click="handleAdmin">
+            后台管理
+          </el-button>
+          
+          <el-button text type="primary" @click="handleCart">
+            购物车
+          </el-button>
+          
+          <el-button text type="danger" @click="handleLogout">
+            退出
+          </el-button>
+        </template>
       </div>
     </el-header>
 
@@ -41,24 +59,10 @@
       </el-carousel>
     </div>
 
-    <!-- 热门分类 -->
-    <div class="container category-box">
-      <h3 class="title">热门分类</h3>
-      <div class="category-list">
-        <div class="category-item" v-for="item in categoryList" :key="item.id">
-          <div class="category-icon" :style="{ background: item.color }">
-            <el-icon :size="24"><component :is="item.icon" /></el-icon>
-          </div>
-          <p>{{ item.name }}</p>
-        </div>
-      </div>
-    </div>
-
     <!-- 精品推荐商品 -->
     <div class="container goods-box">
       <div class="goods-header">
         <h3 class="title">精品推荐</h3>
-        <el-button text>查看更多 ></el-button>
       </div>
       <div class="goods-list">
         <el-card shadow="hover" v-for="item in goodsList" :key="item.id" class="goods-item">
@@ -79,22 +83,87 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-let isdl = false
+import { ref, onMounted } from 'vue'
 
-// 首页页面加载时，读取登录session
-window.onload = function() {
-  // 从session取出登录用户信息
-  const userInfo = sessionStorage.getItem('loginUser')
-  if(userInfo) {
-    // 解析json对象
-    const user = JSON.parse(userInfo)
-    console.log('首页拿到登录用户信息', user)
-    // user.sf 就是你登录页传过来的 user/admin
-    // 首页顶部显示【已登录/用户名】就用这个数据
+// ---------- 登录状态相关 ----------
+const isLoggedIn = ref(false)      // 是否登录
+const userName = ref('')           // 用户姓名
+const userRole = ref('')           // 用户角色: 'user' 或 'admin'
+const isAdmin = ref(false)         // 是否为管理员
+
+// 初始化：从 sessionStorage 读取登录信息
+const initLoginStatus = () => {
+  const userInfoStr = sessionStorage.getItem('loginUser')
+  if (userInfoStr) {
+    try {
+      const userInfo = JSON.parse(userInfoStr)
+      // 检查是否过期（可选：这里设置24小时有效期）
+      const loginTime = userInfo.loginTime || 0
+      const now = Date.now()
+      const hours24 = 24 * 60 * 60 * 1000
+      if (now - loginTime > hours24) {
+        // 过期则清除
+        sessionStorage.removeItem('loginUser')
+        isLoggedIn.value = false
+        userName.value = ''
+        userRole.value = ''
+        isAdmin.value = false
+      } else {
+        // 有效登录信息
+        isLoggedIn.value = true
+        userName.value = userInfo.username || '用户'
+        userRole.value = userInfo.sf || 'user'
+        isAdmin.value = (userInfo.sf === 'admin')
+      }
+    } catch (e) {
+      console.error('解析登录信息失败', e)
+      sessionStorage.removeItem('loginUser')
+      isLoggedIn.value = false
+    }
+  } else {
+    isLoggedIn.value = false
+    userName.value = ''
+    userRole.value = ''
+    isAdmin.value = false
   }
 }
 
+// 退出登录
+const handleLogout = () => {
+  sessionStorage.removeItem('loginUser')
+  // 刷新页面重置状态
+  window.location.reload()
+}
+
+// 跳转登录页
+const goLogin = () => {
+  window.location.href = '/dl.html'
+}
+
+// 跳转注册页
+const goRegister = () => {
+  window.location.href = '/zc.html'
+}
+
+// 购物车按钮（逻辑预留）
+const handleCart = () => {
+  console.log('打开购物车')
+  // 这里后续可添加购物车逻辑
+  alert('购物车功能开发中')
+}
+
+// 后台管理按钮（管理员专用，逻辑预留）
+const handleAdmin = () => {
+  window.location = '/message.html'
+  // 这里后续可添加后台管理逻辑
+}
+
+// 页面加载时初始化登录状态
+onMounted(() => {
+  initLoginStatus()
+})
+
+// ---------- 页面静态数据 ----------
 // 轮播图数据
 const bannerList = ref([
   { id: 1, title: '618狂欢大促', desc: '全场满300减100', bgColor: '#ff4d4f' },
@@ -102,15 +171,15 @@ const bannerList = ref([
   { id: 3, title: '品质生活', desc: '家居好物一站购齐', bgColor: '#67c23a' }
 ])
 
-const dl = () => {
-  if(isdl === false) {
-    window.location = '/dl.html'
-  }
-}
-
-const zc = () => {
-  window.location = '/zc.html'
-}
+// 精品推荐商品数据
+const goodsList = ref([
+  { id: 1, name: 'Apple iPhone 15 Pro', price: 7999, bgColor: '#f0f2f5' },
+  { id: 2, name: '华为Mate 60 Pro', price: 6999, bgColor: '#e8f0fe' },
+  { id: 3, name: '小米14 Ultra', price: 5999, bgColor: '#fef0e6' },
+  { id: 4, name: '联想拯救者Y9000P', price: 8999, bgColor: '#e8f8f5' },
+  { id: 5, name: '雅诗兰黛小棕瓶', price: 680, bgColor: '#fce4ec' },
+  { id: 6, name: '全自动咖啡机', price: 1280, bgColor: '#ede7f6' }
+])
 </script>
 
 <style scoped>
@@ -139,7 +208,13 @@ const zc = () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
+}
+.username {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+  margin-right: 5px;
 }
 /* 导航栏 */
 .nav-category {
