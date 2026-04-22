@@ -70,6 +70,55 @@ app.get('/goods', async (req, res) => {
     }
 })
 
+// 查询所有商品
+app.get('/goods/list', async (req, res) => {
+    try {
+        const [rows] = await db.query('SELECT id, name, price, quantity, type FROM goods')
+        res.send(rows)
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
+})
+
+// 新增商品
+app.post('/goods/add', async (req, res) => {
+    try {
+        const { name, price, quantity, type } = req.body
+        await db.query(
+            'INSERT INTO goods (name, price, quantity, type) VALUES (?,?,?,?)',
+            [name, price, quantity, type]
+        )
+        res.send({ msg: '商品新增成功' })
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
+})
+
+// 修改商品
+app.post('/goods/update', async (req, res) => {
+    try {
+        const { id, name, price, quantity, type } = req.body
+        await db.query(
+            'UPDATE goods SET name=?, price=?, quantity=?, type=? WHERE id=?',
+            [name, price, quantity, type, id]
+        )
+        res.send({ msg: '商品修改成功' })
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
+})
+
+// 删除商品
+app.post('/goods/delete', async (req, res) => {
+    try {
+        const { id } = req.body
+        await db.query('DELETE FROM goods WHERE id=?', [id])
+        res.send({ msg: '商品删除成功' })
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
+})
+
 app.listen(1234, () => {
     console.log('服务器运行在本地1234端口')
 })

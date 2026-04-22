@@ -31,7 +31,7 @@ import { ref } from 'vue'
 const userName = ref('')
 const passWord = ref('')
 const dl = () => {
-  window.location = '/index.html'
+  window.location = '/dl.html'
 }
 const reset = () => {
   userName.value = ''
