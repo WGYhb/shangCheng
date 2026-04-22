@@ -41,7 +41,8 @@ const dl = async () => {
         sessionStorage.setItem('loginUser', JSON.stringify({
           sf: res.data.sf,       // 用户身份 user/admin
           msg: res.data.msg,
-          loginTime: new Date().getTime()
+          loginTime: new Date().getTime(),
+          username: res.data.username
         }))
         window.location = '/index.html'
       } else {

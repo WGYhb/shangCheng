@@ -1,10 +1,13 @@
+// app.js
 import express from 'express'
 import cors from 'cors'
 import mysql from 'mysql2/promise'
+
 const app = express()
 
 app.use(cors())
 app.use(express.json())
+
 const db = mysql.createPool({
     host: 'localhost',
     user: 'root',
@@ -13,6 +16,7 @@ const db = mysql.createPool({
     database: 'shang-cheng'
 })
 
+// 用户登录
 app.post('/login', async (req, res) => {
     const { username, password } = req.body
     const [rows] = await db.query(
@@ -21,7 +25,7 @@ app.post('/login', async (req, res) => {
     )
 
     if (rows.length > 0) {
-        res.send({ success: true, msg: '登录成功', sf: rows[0].identity })
+        res.send({ success: true, msg: '登录成功', sf: rows[0].identity, username: rows[0].username })
     } else {
         res.send({ success: false, msg: '账号或密码错误' })
     }
@@ -54,6 +58,16 @@ app.post('/delete', async (req, res) => {
     const { id } = req.body
     await db.query('DELETE FROM user WHERE id=?', [id])
     res.send({ msg: '删除成功' })
+})
+
+//获取商品
+app.get('/goods', async (req, res) => {
+    try {
+        const [rows] = await db.query('SELECT id, name, price, quantity, type FROM goods ORDER BY RAND() LIMIT 6')
+        res.json(rows)
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
 })
 
 app.listen(1234, () => {

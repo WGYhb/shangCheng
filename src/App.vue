@@ -69,7 +69,8 @@
           <div class="goods-img" :style="{ background: item.bgColor }"></div>
           <div class="goods-info">
             <p class="goods-name">{{ item.name }}</p>
-            <p class="goods-price">¥{{ item.price }}</p>
+            <p class="goods-price" style="width: 200px;">¥{{ item.price }}</p>
+            <el-button type="primary" @click="addToCart(item)" style="width: 100px;">加入购物车</el-button>
           </div>
         </el-card>
       </div>
@@ -84,6 +85,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import axios from 'axios'
 
 // ---------- 登录状态相关 ----------
 const isLoggedIn = ref(false)      // 是否登录
@@ -171,15 +173,36 @@ const bannerList = ref([
   { id: 3, title: '品质生活', desc: '家居好物一站购齐', bgColor: '#67c23a' }
 ])
 
-// 精品推荐商品数据
-const goodsList = ref([
-  { id: 1, name: 'Apple iPhone 15 Pro', price: 7999, bgColor: '#f0f2f5' },
-  { id: 2, name: '华为Mate 60 Pro', price: 6999, bgColor: '#e8f0fe' },
-  { id: 3, name: '小米14 Ultra', price: 5999, bgColor: '#fef0e6' },
-  { id: 4, name: '联想拯救者Y9000P', price: 8999, bgColor: '#e8f8f5' },
-  { id: 5, name: '雅诗兰黛小棕瓶', price: 680, bgColor: '#fce4ec' },
-  { id: 6, name: '全自动咖啡机', price: 1280, bgColor: '#ede7f6' }
-])
+// ---------- 商品相关 ----------
+const goodsList = ref([])
+
+// 根据 id 生成随机背景色（商品图片占位）
+const getBgColor = (id) => {
+  const hue = (id * 37) % 360
+  return `hsl(${hue}, 70%, 80%)`
+}
+
+// 从数据库获取商品列表
+const fetchGoods = async () => {
+  try {
+    const res = await axios.get('http://localhost:1234/goods')
+    goodsList.value = res.data
+  } catch (error) {
+    console.error('获取商品失败', error)
+  }
+}
+
+// 加入购物车（简单提示）
+const addToCart = (item) => {
+  console.log(item)
+  alert(`已将 ${item.name} 加入购物车`)
+}
+
+// 页面加载
+onMounted(() => {
+  initLoginStatus()
+  fetchGoods()
+})
 </script>
 
 <style scoped>
