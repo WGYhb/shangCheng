@@ -119,6 +119,17 @@ app.post('/goods/delete', async (req, res) => {
     }
 })
 
+// 根据分类查询商品
+app.get('/goods/type', async (req, res) => {
+  try {
+    const { type } = req.query
+    const [rows] = await db.query('SELECT id, name, price, quantity, type FROM goods WHERE type = ?', [type])
+    res.json(rows)
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
 app.listen(1234, () => {
     console.log('服务器运行在本地1234端口')
 })

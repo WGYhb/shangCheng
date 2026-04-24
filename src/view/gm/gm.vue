@@ -42,7 +42,7 @@
           <el-input v-model.number="form.quantity" type="number" placeholder="请输入数字" />
         </el-form-item>
         <el-form-item label="商品类型">
-          <el-input v-model="form.type" placeholder="如：食品、电器等" />
+          <el-select v-model="form.type" placeholder="如：食品、电器等" />
         </el-form-item>
       </el-form>
 
@@ -95,7 +95,7 @@ const openEditDialog = (row) => {
   dialogVisible.value = true
 }
 
-// 4. 保存商品（新增/编辑通用）
+// 4. 保存商品
 const saveGoods = async () => {
   if (!form.value.name || !form.value.price || !form.value.quantity) {
     return ElMessage.warning('名称、价格、库存不能为空')
@@ -139,7 +139,7 @@ const filterGoodsList = computed(() => {
   if (!searchText.value.trim()) {
     return goodsList.value
   }
-  // 按商品名称模糊搜索（不区分大小写）
+  // 按商品名称模糊搜索
   return goodsList.value.filter(item => 
     item.name.toLowerCase().includes(searchText.value.trim().toLowerCase())
   )

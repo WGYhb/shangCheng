@@ -5,9 +5,6 @@
       <div class="header-left">
         <h2 class="logo">精品商城</h2>
       </div>
-      <div class="header-center">
-        <el-input placeholder="请输入商品名称搜索" style="width: 400px" clearable />
-      </div>
       <div class="header-right">
         <!-- 未登录状态：显示登录/注册按钮 -->
         <template v-if="!isLoggedIn">
@@ -37,7 +34,7 @@
 
     <!-- 导航分类栏 -->
     <div class="nav-category">
-      <el-menu mode="horizontal" background="#fff">
+      <el-menu mode="horizontal" background="#fff" @click="handleMenuClick">
         <el-menu-item index="1">首页</el-menu-item>
         <el-menu-item index="2">数码家电</el-menu-item>
         <el-menu-item index="3">服饰穿搭</el-menu-item>
@@ -163,6 +160,28 @@ const handleAdmin = () => {
 onMounted(() => {
   initLoginStatus()
 })
+
+//首页页面导航逻辑
+const handleMenuClick = (index) => {
+  const indexToType = {
+    '1': '首页',
+    '2': '数码家电',
+    '3': '服饰穿搭',
+    '4': '美妆护肤',
+    '5': '生鲜食品',
+    '6': '家居百货'
+  }
+  const type = indexToType[index]
+  
+  if (index === '1') {
+    sessionStorage.removeItem('currentCategory'); 
+    window.location.href = '#'
+    return
+  } else {
+    sessionStorage.setItem('currentCategory', type)
+    window.location.href = '/category.html'// 分类页路径
+  }
+}
 
 // ---------- 页面静态数据 ----------
 // 轮播图数据
